@@ -54,10 +54,40 @@ const processFetchedData = (datasJson) => {
  * 固定リンク設定
  */
 const appendConstLinks = () => {
+    setupMenuCards();
     setupImages();
     setupLinks();
     setupDescriptions();
     setupClubLinks();
+};
+
+/**
+ * メニューカード設定
+ */
+const setupMenuCards = () => {
+    const menuItems = [
+        { title: "日程・順位表", href: "./schedule/", image: "schedule.png" },
+        { title: "クラブ・選手", href: "./club/", image: "club.png" },
+        { title: "スタッツ", href: "./stats/", image: "stats.png" },
+        { title: "エントリー・FA", href: "./entry/", image: "entry.png" },
+        { title: "ルール", href: "./regulation/", image: "rule.png" },
+        { title: "参加者向け資料", href: "./files/", image: "links.png" },
+        { title: "公示", href: "./transfer/", image: "transfer.png" }
+    ];
+    $('#top-menu').html(menuItems.map(({ title, href, image }) => `
+        <a class="column is-half col-6" href="${href}">
+            <div class="card">
+                <div class="card-image">
+                    <figure class="image is-3by1 is-fullwidth">
+                        <img src="./asset/menu/${image}" alt="" style="object-fit: cover;">
+                    </figure>
+                </div>
+                <div class="card-content px-3 pt-2 pb-3">
+                    <p class="title is-size-6">${title}</p>
+                </div>
+            </div>
+        </a>
+    `).join(""));
 };
 
 /**
