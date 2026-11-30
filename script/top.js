@@ -72,7 +72,8 @@ const setupMenuCards = () => {
         { title: "エントリー・FA", href: "./entry/", image: "entry.png" },
         { title: "ルール", href: "./regulation/", image: "rule.png" },
         { title: "参加者向け資料", href: "./files/", image: "links.png" },
-        { title: "公示", href: "./transfer/", image: "transfer.png" }
+        { title: "公示", href: "./transfer/", image: "transfer.png" },
+        { title: "🆕通算記録", href: "./alltime/", image: "stats.png" }
     ];
     $('#top-menu').html(menuItems.map(({ title, href, image }) => `
         <a class="column is-half col-6" href="${href}">

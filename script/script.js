@@ -89,6 +89,7 @@ function appendHeader() {
         schedule: "./schedule/",
         club: "./club/",
         stats: "./stats/",
+        alltime: "./alltime/",
         transfer: "./transfer/",
         news: MkplConstants.newsLinks,
         entry: "./entry/",
@@ -141,6 +142,7 @@ function appendHeader() {
                             <a class="navbar-item" href="${links.entry}">エントリー・FA</a>
                             <a class="navbar-item" href="${links.regulation}">ルール</a>
                             <a class="navbar-item" href="${links.transfer}">公示</a>
+                            <a class="navbar-item" href="${links.alltime}">通算記録</a>
                             <a class="navbar-item" href="${links.files}">参加者向け資料</a>
                             <a class="navbar-link">過去のシーズン</a>
                             <a class="navbar-item" href="${links.past202526}">シーズン2025-26</a>
@@ -181,6 +183,8 @@ function appendFooter() {
         news: MkplConstants.newsLinks,
         entry: "./entry/",
         files: "./files/",
+        stats: "./stats/",
+        alltime: "./alltime/",
         regulation: "./regulation/",
         past202526: "./past/202526/",
         past202425: "./past/202425/",
@@ -216,6 +220,7 @@ function appendFooter() {
                 <li><a class="content ${TEXT_SIZE}" href="${links.files}">参加者向け資料</a></li>
                 <li><a class="content ${TEXT_SIZE}" href="${links.regulation}">ルール</a></li>
                 <li><a class="content ${TEXT_SIZE}" href="${links.stats}">スタッツ</a></li>
+                <li><a class="content ${TEXT_SIZE}" href="${links.alltime}">通算記録</a></li>
             </ul>
             <ul class="content column">過去のシーズン
             <li><a class="content ${TEXT_SIZE}" href="${links.past202526}">シーズン2025-2026</a></li>
