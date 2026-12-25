@@ -53,13 +53,72 @@ function fetchData() {
         appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "");
         setupScoreboard("yksi", datasJson['rankYksi'], datasJson['scheduleYksi']);
         // 日程1部
-        appendSchedule(datasJson['scheduleYksi'], '#yksi-schedule', "#yksi-schedule-progress", "YKSI");
+        setupMonthSchedule(datasJson['scheduleYksi'], "yksi", "YKSI");
         // 順位表2部
         appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "");
         setupScoreboard("kaksi", datasJson['rankKaksi'], datasJson['scheduleKaksi']);
         // 日程2部
-        appendSchedule(datasJson['scheduleKaksi'], '#kaksi-schedule', "#kaksi-schedule-progress", "KAKSI");
+        setupMonthSchedule(datasJson['scheduleKaksi'], "kaksi", "KAKSI");
     });
+}
+
+/**
+ * 選択した月の日程を表示する
+ * @param {*} games 日程データ
+ * @param {string} league リーグの要素ID接頭辞
+ * @param {string} division リーグの区分
+ */
+function setupMonthSchedule(games, league, division) {
+    const months = buildSeasonMonthOptions(
+        MkplConstants.curerntSeasonFirstDivName,
+        MkplConstants.season2627StartMonth,
+        MkplConstants.season2627Months
+    );
+    const select = $(`#${league}-month`);
+    const previousButton = $(`#${league}-previous-month`);
+    const nextButton = $(`#${league}-next-month`);
+
+    months.forEach(month => {
+        const [year, monthNumber] = month.split("-");
+        select.append(`<option value="${month}">${year}年${Number(monthNumber)}月</option>`);
+    });
+
+    const currentMonth = getJapanMonthKey(new Date());
+    const initialMonth = months.includes(currentMonth)
+        ? currentMonth
+        : currentMonth < months[0] ? months[0] : months[months.length - 1];
+    select.val(initialMonth);
+
+    const render = () => {
+        const selectedMonth = select.val();
+        const monthIndex = months.indexOf(selectedMonth);
+        previousButton.prop("disabled", monthIndex <= 0);
+        nextButton.prop("disabled", monthIndex < 0 || monthIndex >= months.length - 1);
+        $(`#${league}-schedule tr.schedule-row`).remove();
+        appendSchedule(
+            filterScheduleEntriesByMonth(games, selectedMonth),
+            `#${league}-schedule`,
+            `#${league}-schedule-progress`,
+            division
+        );
+    };
+
+    select.on("change", render);
+    previousButton.on("click", () => {
+        const monthIndex = months.indexOf(select.val());
+        if (monthIndex > 0) {
+            select.val(months[monthIndex - 1]);
+            render();
+        }
+    });
+    nextButton.on("click", () => {
+        const monthIndex = months.indexOf(select.val());
+        if (monthIndex >= 0 && monthIndex < months.length - 1) {
+            select.val(months[monthIndex + 1]);
+            render();
+        }
+    });
+    render();
 }
 
 /**

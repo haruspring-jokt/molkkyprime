@@ -92,6 +92,123 @@ const filterMonthEntries = (monthEntries = []) => {
 };
 
 /**
+ * シーズン名と開始月からシーズン内の月一覧を作成する
+ * @param {string} seasonName シーズン名
+ * @param {number} startMonth 開始月
+ * @param {number} monthCount シーズンの月数
+ * @returns {string[]} YYYY-MM形式の月一覧
+ */
+function buildSeasonMonthOptions(seasonName, startMonth, monthCount) {
+    const seasonYear = String(seasonName).match(/(\d{4})-\d{4}/);
+    const firstYear = Number(seasonYear?.[1]);
+    const firstMonth = Number(startMonth);
+    const count = Number(monthCount);
+    if (!Number.isInteger(firstYear) || !Number.isInteger(firstMonth)
+        || firstMonth < 1 || firstMonth > 12 || !Number.isInteger(count) || count < 1) {
+        return [];
+    }
+
+    return Array.from({ length: count }, (_, index) => {
+        const monthIndex = firstMonth - 1 + index;
+        const year = firstYear + Math.floor(monthIndex / 12);
+        const month = monthIndex % 12 + 1;
+        return `${year}-${String(month).padStart(2, "0")}`;
+    });
+}
+
+/**
+ * 日時を日本時間基準の年月日として取得する
+ * @param {string|Date} value 日時
+ * @returns {{year: number, month: number, day: number}|null}
+ */
+function getJapanDateParts(value) {
+    if (!value) {
+        return null;
+    }
+
+    const dateText = String(value).trim();
+    const localDateMatch = dateText.match(
+        /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[ T]+(?:[^\d\s]+\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+    );
+    if (localDateMatch) {
+        const year = Number(localDateMatch[1]);
+        const month = Number(localDateMatch[2]);
+        const day = Number(localDateMatch[3]);
+        const checkDate = new Date(Date.UTC(year, month - 1, day));
+        if (checkDate.getUTCFullYear() !== year || checkDate.getUTCMonth() + 1 !== month
+            || checkDate.getUTCDate() !== day) {
+            return null;
+        }
+        return { year, month, day };
+    }
+
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+    }).formatToParts(date);
+    return {
+        year: Number(parts.find(part => part.type === "year").value),
+        month: Number(parts.find(part => part.type === "month").value),
+        day: Number(parts.find(part => part.type === "day").value)
+    };
+}
+
+/**
+ * 年月をYYYY-MM形式にする
+ * @param {*} year 年
+ * @param {*} month 月
+ * @returns {string} YYYY-MM形式の年月。無効な値なら空文字
+ */
+function getScheduleMonthKey(year, month) {
+    const numericYear = Number(year);
+    const numericMonth = Number(month);
+    if (!Number.isInteger(numericYear) || numericYear < 1
+        || !Number.isInteger(numericMonth) || numericMonth < 1 || numericMonth > 12) {
+        return "";
+    }
+    return `${numericYear}-${String(numericMonth).padStart(2, "0")}`;
+}
+
+/**
+ * 現在日時の日本時間年月をYYYY-MM形式で取得する
+ * @param {Date} date 日時
+ * @returns {string} YYYY-MM形式の年月
+ */
+function getJapanMonthKey(date) {
+    const parts = getJapanDateParts(date);
+    return parts ? getScheduleMonthKey(parts.year, parts.month) : "";
+}
+
+/**
+ * 元の予定月または実際の日付が選択月にあたる試合を抽出する
+ * @param {*} entries 日程データ
+ * @param {string} selectedMonth 選択月（YYYY-MM）
+ * @returns {Array} 選択月に表示する日程データ
+ */
+function filterScheduleEntriesByMonth(entries, selectedMonth) {
+    if (!Array.isArray(entries)) {
+        return [];
+    }
+
+    return entries.filter(entry => {
+        const originalMonth = getScheduleMonthKey(entry?.year, entry?.month);
+        const actualDate = getJapanDateParts(entry?.date);
+        const actualMonth = actualDate
+            ? getScheduleMonthKey(actualDate.year, actualDate.month)
+            : "";
+        return originalMonth === selectedMonth || actualMonth === selectedMonth
+            || (!originalMonth && !actualMonth);
+    });
+}
+
+/**
  * 日程テーブルを追加する
  * @param {*} datasJson 
  * @param {*} tableId 日程レコード
@@ -116,7 +233,11 @@ function appendSchedule(datasJson, tableId, progressId, division) {
     };
 
     const rowsHtml = entries.map((game) => {
-        const gamedate = game["date"] ? new Date(game["date"]).toLocaleDateString() : "日程調整中";
+        const dateParts = getJapanDateParts(game["date"]);
+        const gamedate = dateParts
+            ? new Date(Date.UTC(dateParts.year, dateParts.month - 1, dateParts.day))
+                .toLocaleDateString("ja-JP", { timeZone: "UTC" })
+            : "日程調整中";
         const video = game["videourl"] ? ` <a href="${game["videourl"]}" target="_blank"> [動画]</a>` : "";
 
         const hcnLink = `${relativeRoot}club/?cid=${game["hcid"]}`;
@@ -149,7 +270,7 @@ function appendSchedule(datasJson, tableId, progressId, division) {
             ? `<span class="number-font has-text-weight-bold">${game["asn"]}</span>` : game["asn"];
 
         return `
-            <tr>
+            <tr class="schedule-row">
                 <td class="${textSize} is-narrow has-text-centered">${game["sec"]}</td>
                 <td class="${textSize} is-narrow has-text-centered"><a class="has-text-link" href="${relativeRoot}match/?gid=${game["gid"]}">${gamedate}</a>${video}</td>
                 ${formatClubCell(game["hcid"], hcn, hcnTdClass)}
