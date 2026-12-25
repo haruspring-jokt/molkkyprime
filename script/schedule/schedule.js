@@ -48,6 +48,11 @@ function appendConstLinks() {
 
 function fetchData() {
     var url = `https://storage.googleapis.com/molkkyprime-hp/schedulePage.json`;
+    var monthData = $.ajax({
+        url: 'https://storage.googleapis.com/molkkyprime-hp/topPage.json',
+        type: 'GET',
+        dataType: 'json',
+    });
     $.ajax({
         url: url,
         type: 'GET',
@@ -59,11 +64,87 @@ function fetchData() {
         // 順位表1部
         appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "");
         // 日程1部
-        appendSchedule(datasJson['scheduleYksi'], '#yksi-schedule', "#yksi-schedule-progress", "YKSI");
+        setupMonthSchedule(datasJson['scheduleYksi'], "yksi", "YKSI", monthData);
         // 順位表2部
         appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "");
         // 日程2部
-        appendSchedule(datasJson['scheduleKaksi'], '#kaksi-schedule', "#kaksi-schedule-progress", "KAKSI");
+        setupMonthSchedule(datasJson['scheduleKaksi'], "kaksi", "KAKSI", monthData);
+    });
+}
+
+function dateInJapan(value) {
+    if (!value) return null;
+    // 日付のみ、またはタイムゾーンのない日時は日本時間として扱う。
+    const text = String(value);
+    const localDate = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/);
+    const date = localDate
+        ? new Date(`${localDate[1]}-${localDate[2].padStart(2, '0')}-${localDate[3].padStart(2, '0')}T00:00:00+09:00`)
+        : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function japanMonth(date) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit'
+    }).formatToParts(date);
+    return `${parts.find(part => part.type === 'year').value}-${parts.find(part => part.type === 'month').value}`;
+}
+
+function originalMonth(game) {
+    const year = Number(game.year);
+    const month = Number(game.month);
+    return year >= 1000 && month >= 1 && month <= 12
+        ? `${year}-${String(month).padStart(2, '0')}` : "";
+}
+
+function setupMonthSchedule(games, league, division, monthData) {
+    const startYear = Number(MolkkyPrimeConstants.curerntSeasonFirstDivName.match(/\d{4}/)[0]);
+    const months = Array.from({ length: 9 }, (_, i) => {
+        const month = (i + 8) % 12 + 1;
+        const year = startYear + (i >= 4 ? 1 : 0);
+        return `${year}-${String(month).padStart(2, '0')}`;
+    });
+    const select = $(`#${league}-month`);
+    const previous = $(`#${league}-previous-month`);
+    const next = $(`#${league}-next-month`);
+    const originalMonths = new Map();
+    months.forEach(month => {
+        const [year, number] = month.split('-');
+        select.append(`<option value="${month}">${year}年${Number(number)}月</option>`);
+    });
+    const current = japanMonth(new Date());
+    select.val(current < months[0] ? months[0] : current > months[8] ? months[8] : current);
+
+    function render() {
+        const selected = select.val();
+        const index = months.indexOf(selected);
+        previous.prop('disabled', index === 0);
+        next.prop('disabled', index === months.length - 1);
+        $(`#${league}-schedule tr.schedule-row`).remove();
+        appendSchedule(games.filter(game => {
+            const date = dateInJapan(game.date);
+            const original = originalMonth(game);
+            const recordedMonths = originalMonths.get(game.gid) || [];
+            return original === selected
+                || recordedMonths.includes(selected)
+                || (date && japanMonth(date) === selected)
+                || (!original && !recordedMonths.length && !date);
+        }), `#${league}-schedule`, `#${league}-schedule-progress`, division);
+    }
+
+    select.on('change', render);
+    previous.on('click', () => { select.val(months[months.indexOf(select.val()) - 1]); render(); });
+    next.on('click', () => { select.val(months[months.indexOf(select.val()) + 1]); render(); });
+    render();
+    monthData.done(data => {
+        (data[league === 'yksi' ? 'monthYksi' : 'monthKaksi'] || []).forEach(game => {
+            const month = originalMonth(game);
+            if (game.gid && month) {
+                if (!originalMonths.has(game.gid)) originalMonths.set(game.gid, []);
+                originalMonths.get(game.gid).push(month);
+            }
+        });
+        render();
     });
 }
 
@@ -114,7 +195,8 @@ function appendStandings(datasJson, tableId, progressId, group) {
  */
 function appendSchedule(datasJson, tableId, progressId, division) {
     datasJson.some(function (game, i) {
-        var gamedate = (game['date']) ? new Date(game['date']).toLocaleDateString() : "";
+        var date = dateInJapan(game['date']);
+        var gamedate = date ? date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : "";
         var video = (game['videourl'] != "")
             ? ` <a href="${game['videourl']}" target="_blank"> [動画]</a>` : "";
         var hcn = `<a href="../club?cid=${game['hcid']}">${game['hcn']}</a>`;
@@ -135,7 +217,7 @@ function appendSchedule(datasJson, tableId, progressId, division) {
 
         $(tableId).append(
             `
-            <tr>
+            <tr class="schedule-row">
             <td class="${SMALL_TEXT_SIZE}" align="right">${game['sec']}</td>
             <td class="${SMALL_TEXT_SIZE}" align="left"><a class="has-text-link" href="../match?gid=${game['gid']}">${gamedate}</a>${video}</td>
             <td class="${SMALL_TEXT_SIZE} ${hcnTdClass}" align="center">${hcn}</td>
