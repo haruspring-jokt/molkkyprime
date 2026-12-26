@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,400;1,700&display=swap"
+        rel="stylesheet">
 
     <!-- jquery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
@@ -18,8 +20,11 @@
 
     <!-- molkkyprime -->
     <link rel="stylesheet" href="../my-bulma-project.css">
-    <link rel="stylesheet" href="../style/style.css">
+    <script src="../script/mkplConstants.js"></script>
+
     <script src="../script/script.js"></script>
+    <script src="../script/standingsUtil.js"></script>
+    <script src="../script/scheduleUtil.js"></script>
     <script src="../script/schedule/schedule.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-C4W483V0S8"></script>
@@ -32,6 +37,11 @@
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8922718369591652"
         crossorigin="anonymous"></script>
+
+    <meta name="description"
+        content="モルック関東プライムリーグの大会日程、試合結果、順位表を掲載。各ディビジョンのシーズン情報を確認できます。">
+    <meta name="keywords" content="モルック, モルック関東プライムリーグ, MKPL, 競技モルック, Mölkky, 関東, リーグ, 大会, 日程, 試合結果, 順位表">
+    <link rel="canonical" href="https://molkkyprime.com/schedule/">
 
     <title>日程・結果・順位表｜モルック関東プライムリーグ</title>
 </head>
@@ -64,10 +74,10 @@
 
         <section class="section">
             <div class="content" id="list">
-                <p class="content"><a href="./#yksi-standings-top">プライムユクシ順位表</a></p>
-                <p class="content"><a href="./#yksi-matches-top">プライムユクシ日程</a></p>
-                <p class="content"><a href="./#kaksi-players-hero">プライムチャレンジ順位表</a></p>
-                <p class="content"><a href="./#kaksi-matches-top">プライムチャレンジ日程</a></p>
+                <p class="content"><a href="./#yksi-standings-top">プライムリーグユクシ順位表</a></p>
+                <p class="content"><a href="./#yksi-matches-top">プライムリーグユクシ日程</a></p>
+                <p class="content"><a href="./#kaksi-players-hero">プライムリーグチャレンジ順位表</a></p>
+                <p class="content"><a href="./#kaksi-matches-top">プライムリーグチャレンジ日程</a></p>
             </div>
         </section>
 
@@ -80,18 +90,26 @@
                     <div class="card-image" id="yksi-card-image"></div>
                 </div>
                 <div class="content">
-                    <h4 class="is-size-5">順位表（各クラブ全14試合）</h4>
-                    <div class="table-container">
-                        <table id="yksi-standings" class="table is-fullwidth is-narrow">
+                    <h4 class="is-size-5">順位表（各クラブ全18試合）</h4>
+                    <div class="table-container container is-max-tablet">
+                        <table id="yksi-standings" class="table is-fullwidth is-narrow standings-table">
                             <tr class="is-primary">
-                                <th class="is-primary is-size-7" align="center">位</th>
-                                <th class="is-primary is-size-7" align="center">クラブ</th>
-                                <th class="is-primary is-size-7" align="center">試</th>
-                                <th class="is-primary is-size-7" align="center">点</th>
-                                <th class="is-primary is-size-7" align="center">勝</th>
-                                <th class="is-primary is-size-7" align="center">敗</th>
-                                <th class="is-primary is-size-7" align="center">分</th>
-                                <th class="is-primary is-size-7" align="center">率</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">位</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center">クラブ</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">点</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">試</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">勝</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">敗</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">分</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">率</th>
+                                <th class="is-primary is-size-8 has-text-light has-text-center is-narrow is-vcentered is-hidden"
+                                    data-standings-column="tiebreak">直対</th>
+                                <th class="is-primary is-size-8 has-text-light has-text-center is-narrow is-vcentered"
+                                    data-standings-column="pointdiff">得失</th>
+                                <th class="is-primary is-size-8 has-text-light has-text-center is-narrow is-vcentered is-hidden"
+                                    data-standings-column="fourcount">4人</th>
+                                <th class="is-primary is-size-8 has-text-light has-text-center is-narrow is-vcentered">
+                                    最近</th>
                             </tr>
                             <!-- yksi standings -->
                         </table>
@@ -100,17 +118,45 @@
                             max="100"></progress></div>
                     <div class="content" id="mkpl-rank-rules-yksi"></div>
                 </div>
+                <div class="content" id="yksi-scoreboard-top">
+                    <h4 class="is-size-5">対戦表</h4>
+                    <button id="yksi-scoreboard-switch" class="button is-small is-primary has-text-light my-2 is-size-6"
+                        type="button" aria-controls="yksi-scoreboard" aria-pressed="false"
+                        disabled>ホーム・アウェイを入れかえる</button>
+                    <p id="yksi-scoreboard-perspective" class="is-size-7" aria-live="polite">
+                        行：ホーム、列：アウェイ。背景色はホームの勝敗を表します。</p>
+                    <div id="yksi-scoreboard-progress"><progress class="progress is-small is-primary"
+                            max="100"></progress></div>
+                    <div id="yksi-scoreboard" class="table-container is-overflow-y-auto scoreboard-container"></div>
+                </div>
                 <div class="content" id="yksi-matches-top">
                     <h4 class="is-size-5">試合一覧</h4>
-                    <table id="yksi-schedule" class="table is-fullwidth is-narrow">
-                        <tr class="is-primary">
-                            <th class="is-primary is-size-7" align="center">節</th>
-                            <th class="is-primary is-size-7" align="center">日程</th>
-                            <th class="is-primary is-size-7" align="center">ホーム</th>
-                            <th class="is-primary is-size-7" align="center">結果</th>
-                            <th class="is-primary is-size-7" align="center">アウェイ</th>
-                        </tr>
-                    </table>
+                    <div class="field has-addons">
+                        <p class="control">
+                            <button id="yksi-previous-month" class="button is-small is-light" type="button"
+                                aria-label="ユクシの前の月">前の月</button>
+                        </p>
+                        <p class="control">
+                            <span class="select is-small">
+                                <select id="yksi-month" aria-label="ユクシの試合月"></select>
+                            </span>
+                        </p>
+                        <p class="control">
+                            <button id="yksi-next-month" class="button is-small is-light" type="button"
+                                aria-label="ユクシの次の月">次の月</button>
+                        </p>
+                    </div>
+                    <div class="table-container container is-max-tablet">
+                        <table id="yksi-schedule" class="table is-fullwidth is-narrow match-table">
+                            <tr class="is-primary">
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">節</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">日程</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">ホーム</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">結果</th>
+                                <th class="is-primary is-size-7 has-text-light has-text-center is-narrow">アウェイ</th>
+                            </tr>
+                        </table>
+                    </div>
                     <div id="yksi-schedule-progress"><progress class="progress is-small is-primary"
                             max="100"></progress>
                     </div>
@@ -130,34 +176,98 @@
                 <!-- Group A Standings -->
                 <div class="content">
                     <h4 class="is-size-5">チャレンジ 順位表（各クラブ全14試合）</h4>
-                    <table id="kaksi-standings" class="table is-fullwidth is-narrow">
-                        <tr class="is-success">
-                            <th class="is-success is-size-7" align="center">位</th>
-                            <th class="is-success is-size-7" align="center">クラブ</th>
-                            <th class="is-success is-size-7" align="center">試</th>
-                            <th class="is-success is-size-7" align="center">点</th>
-                            <th class="is-success is-size-7" align="center">勝</th>
-                            <th class="is-success is-size-7" align="center">敗</th>
-                            <th class="is-success is-size-7" align="center">分</th>
-                            <th class="is-success is-size-7" align="center">率</th>
-                        </tr>
-                        <!-- kaksi group a standings -->
-                    </table>
+                    <div class="table-container container is-max-tablet">
+                        <table id="kaksi-standings" class="table is-fullwidth is-narrow standings-table">
+                            <tr class="has-background-success-45">
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    位</th>
+                                <th class="has-background-success-45 is-size-7 has-text-light has-text-center">クラブ</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    点</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    試</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    勝</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    敗</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    分</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    率</th>
+                                <th class="has-background-success-45 is-size-8 has-text-light has-text-center is-narrow is-vcentered is-hidden"
+                                    data-standings-column="tiebreak">直対</th>
+                                <th class="has-background-success-45 is-size-8 has-text-light has-text-center is-narrow is-vcentered"
+                                    data-standings-column="pointdiff">得失</th>
+                                <th class="has-background-success-45 is-size-8 has-text-light has-text-center is-narrow is-vcentered is-hidden"
+                                    data-standings-column="fourcount">4人</th>
+                                <th
+                                    class="has-background-success-45 is-size-8 has-text-light has-text-center is-narrow is-vcentered">
+                                    最近</th>
+                            </tr>
+                            <!-- kaksi group a standings -->
+                        </table>
+                    </div>
                     <div id="kaksi-standings-progress"><progress class="progress is-small is-success"
                             max="100"></progress></div>
                 </div>
                 <div class="content" id="mkpl-rank-rules-kaksi"></div>
+                <div class="content" id="kaksi-scoreboard-top">
+                    <h4 class="is-size-5">対戦表</h4>
+                    <button id="kaksi-scoreboard-switch"
+                        class="button is-small is-success has-background-success-45 has-text-light my-2 is-size-6"
+                        type="button" aria-controls="kaksi-scoreboard" aria-pressed="false"
+                        disabled>ホーム・アウェイを入れかえる</button>
+                    <p id="kaksi-scoreboard-perspective" class="is-size-7" aria-live="polite">
+                        行：ホーム、列：アウェイ。背景色はホームの勝敗を表します。</p>
+                    <div id="kaksi-scoreboard-progress"><progress class="progress is-small is-primary"
+                            max="100"></progress></div>
+                    <div id="kaksi-scoreboard" class="table-container is-overflow-y-auto scoreboard-container"></div>
+                </div>
                 <div class="content" id="kaksi-matches-top">
                     <h4 class="is-size-5">試合一覧</h4>
-                    <table id="kaksi-schedule" class="table is-fullwidth is-narrow">
-                        <tr class="is-success">
-                            <th class="is-success is-size-7" align="center">節</th>
-                            <th class="is-success is-size-7" align="center">日程</th>
-                            <th class="is-success is-size-7" align="center">ホーム</th>
-                            <th class="is-success is-size-7" align="center">結果</th>
-                            <th class="is-success is-size-7" align="center">アウェイ</th>
-                        </tr>
-                    </table>
+                    <div class="field has-addons">
+                        <p class="control">
+                            <button id="kaksi-previous-month" class="button is-small is-light" type="button"
+                                aria-label="チャレンジの前の月">前の月</button>
+                        </p>
+                        <p class="control">
+                            <span class="select is-small">
+                                <select id="kaksi-month" aria-label="チャレンジの試合月"></select>
+                            </span>
+                        </p>
+                        <p class="control">
+                            <button id="kaksi-next-month" class="button is-small is-light" type="button"
+                                aria-label="チャレンジの次の月">次の月</button>
+                        </p>
+                    </div>
+                    <div class="table-container container is-max-tablet">
+                        <table id="kaksi-schedule" class="table is-fullwidth is-narrow match-table">
+                            <tr class="has-background-success-45">
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    節</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    日程</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    ホーム</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    結果</th>
+                                <th
+                                    class="has-background-success-45 is-size-7 has-text-light has-text-center is-narrow">
+                                    アウェイ</th>
+                            </tr>
+                        </table>
+                    </div>
                     <div id="kaksi-schedule-progress"><progress class="progress is-small is-success"
                             max="100"></progress></div>
                 </div>

@@ -1,6 +1,5 @@
 // データ取得先スプレッドシートAPIURL
 const EMPTY_CID = "CZZ";
-const SMALL_TEXT_SIZE = "is-size-7";
 
 (function ($) {
     /**
@@ -25,7 +24,7 @@ const SMALL_TEXT_SIZE = "is-size-7";
 
 function appendConstLinks() {
     $('#club-menu-list').append(`
-        <li><a href="${MolkkyPrimeConstants.clubPlayerSheetUrl}"
+        <li><a href="${MkplConstants.clubPlayerSheetUrl}"
         class="has-text-link is-size-7" target="_blank">詳細はスプレッドシートへ</a></li>
     `);
 }
@@ -35,12 +34,7 @@ function appendConstLinks() {
  * @param {string} cid クラブID
  */
 function initDisplay(cid) {
-    var url = `https://storage.googleapis.com/molkkyprime-hp/clubPage.json`;
-    $.ajax({
-        url: url,
-        type: 'GET',
-        dataType: 'json',
-    }).done(function (datas) {
+    JsonRepository.fetchClubPageJson().done(function (datas) {
         var datasStringify = JSON.stringify(datas);
         localStorage.setItem('clubPageDataStringify', datasStringify);
         var pageData = JSON.parse(datasStringify);
@@ -65,7 +59,7 @@ function getClubNameTd(cid, cname, selectedCid) {
     if (cid == selectedCid) {
         return cname;
     } else {
-        return `<a href="../club?cid=${cid}">${cname}</a>`;
+        return `<a href="../club/?cid=${cid}">${cname}</a>`;
     }
 }
 
@@ -78,24 +72,24 @@ function getClubNameTd(cid, cname, selectedCid) {
 function appendTransfer(datasJson, tableId, progressId) {
     datasJson.some(function (tf, i) {
         if (tf['isEnable']) {
-            var division = (tf['division'] == "YKSI") ? MolkkyPrimeConstants.firstDivShortName : MolkkyPrimeConstants.secondDivShortName;
+            var division = (tf['division'] == "YKSI") ? MkplConstants.firstDivShortName : MkplConstants.secondDivShortName;
             var color = (tf['division'] == "YKSI") ? "has-text-primary" : "has-text-success-40";
             var tfDate = new Date(tf['date']).toLocaleDateString();
             var fromCname = tf['fromCname'] != "" ? tf['fromCname'] : "無所属";
             if (tf['fromClub'] != EMPTY_CID && tf['fromClub'] != "") {
-                fromCname = `<a href="../club?cid=${tf['fromClub']}">${tf['fromCname']}</a>`
+                fromCname = `<a href="../club/?cid=${tf['fromClub']}">${tf['fromCname']}</a>`
             }
             var toCname = tf['toCname'] != "" ? tf['toCname'] : "無所属";
             if (tf['toClub'] != EMPTY_CID && tf['toClub'] != "") {
-                toCname = `<a href="../club?cid=${tf['toClub']}">${tf['toCname']}</a>`
+                toCname = `<a href="../club/?cid=${tf['toClub']}">${tf['toCname']}</a>`
             }
 
             $(tableId).append(`
                 <tr class="mkpl-player-row-1">
                     <input type="hidden" name="transfer-id" value="${tf['id']}" /> 
-                    <td class="${SMALL_TEXT_SIZE}" align="left">${tfDate}</td>
-                    <td class="${SMALL_TEXT_SIZE}" align="left"><strong class="${color}">${division}</strong></td>
-                    <td class="${SMALL_TEXT_SIZE}" align="left">
+                    <td class="is-size-7 is-narrow has-text-left">${tfDate}</td>
+                    <td class="is-size-7 is-narrow has-text-left"><strong class="${color}">${division}</strong></td>
+                    <td class="is-size-7 has-text-left">
                         ${fromCname} ▶ ${toCname}<br/>
                         ${tf['title']}
                     </td>
@@ -115,10 +109,10 @@ function appendTransfer(datasJson, tableId, progressId) {
 function appendFreeAgents(datasJson, tableId, progressId) {
     var appendStr = "";
     appendStr = appendStr + `
-            <div class="table-container" id="">
+            <div class="table-container container is-max-tablet" id="">
                 <table class="table is-fullwidth is-narrow">
                 <tr>
-                    <th class="is-light" ${SMALL_TEXT_SIZE}">選手</th>
+                    <th class="is-light is-size-7">選手</th>
                 </tr>
         `;
     datasJson.some(function (fa, i) {
@@ -137,10 +131,10 @@ function appendFreeAgents(datasJson, tableId, progressId) {
         }
         appendStr = appendStr + `
                 <tr class="mkpl-player-row-2">
-                    <td class="is-size-6" align="left"><strong>${fa['pname']}</strong></td>
+                    <td class="is-size-6 has-text-left"><strong>${fa['pname']}</strong></td>
                 </tr>
                 <tr>
-                    <td class="${SMALL_TEXT_SIZE}" align="left">${profile}</td>
+                    <td class="is-size-7 has-text-left">${profile}</td>
                 </tr>
             `;
     });

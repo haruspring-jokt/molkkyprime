@@ -18,7 +18,11 @@
 
     <!-- molkkyprime -->
     <link rel="stylesheet" href="../my-bulma-project.css">
-    <link rel="stylesheet" href="../style/style.css">
+    <link rel="stylesheet"
+        href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="../script/mkplConstants.js"></script>
+
     <script src="../script/script.js"></script>
     <script src="../script/club/club.js"></script>
     <!-- Google tag (gtag.js) -->
@@ -32,6 +36,11 @@
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8922718369591652"
         crossorigin="anonymous"></script>
+
+    <meta name="description"
+        content="モルック関東プライムリーグに参加するクラブと選手の情報を掲載。各クラブのプロフィールや所属選手を確認できます。">
+    <meta name="keywords" content="モルック, モルック関東プライムリーグ, MKPL, 競技モルック, Mölkky, 関東, リーグ, 大会, 日程, 試合結果, 順位表">
+    <link rel="canonical" href="https://molkkyprime.com/club/">
 
     <title>クラブ・選手｜モルック関東プライムリーグ</title>
 </head>
@@ -66,8 +75,6 @@
                 <div class="menu">
                     <ul class="menu-list" id="club-menu-list">
                         <li><a href="./#club-data" class="has-text-link is-size-6">クラブデータ</a></li>
-                        <li><a href="./#transfer" class="has-text-link is-size-6">公示</a></li>
-                        <li><a href="./#fa-hero" class="has-text-link is-size-6">FA選手一覧</a></li>
                     </ul>
                 </div>
             </div>
@@ -92,42 +99,49 @@
             <!-- club infomation table -->
             <h4 class="title is-size-4">今シーズン</h4>
             <p class="subtitle is-size-6">Current Season</p>
-            <div class="table-container" id="club-infomation">
+            <div class="table-container container is-max-tablet" id="club-infomation">
                 <table class="table is-fullwidth is-narrow">
                     <tr>
-                        <th class="is-size-7 has-background-primary">暫定順位・成績</th>
+                        <th class="is-size-7 has-background-primary is-narrow">暫定順位・成績</th>
                         <td class="is-size-7" id="club-currentrank"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">登録選手数</th>
+                        <th class="is-size-7 has-background-primary is-narrow">登録選手数</th>
                         <td class="is-size-7" id="club-playernum"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">4人出場試合数 *</th>
+                        <th class="is-size-7 has-background-primary is-narrow">4人出場試合数 *</th>
                         <td class="is-size-7" id="club-4pgames"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">未出場選手 **</th>
+                        <th class="is-size-7 has-background-primary is-narrow">未出場選手 **</th>
                         <td class="is-size-7" id="club-nopart"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">QH率</th>
+                        <th class="is-size-7 has-background-primary is-narrow">QH率</th>
                         <td class="is-size-7" id="club-qhpar"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">フォルト率</th>
+                        <th class="is-size-7 has-background-primary is-narrow">フォルト率</th>
                         <td class="is-size-7" id="club-fapar"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">OPT</th>
+                        <th class="is-size-7 has-background-primary is-narrow">Q-N-F</th>
+                        <td class="is-size-7" style="position: relative; overflow: hidden;">
+                            <div style="height:16px; position: relative; width: 100%;"><canvas
+                                    id="club-qnf-chart"></canvas></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="is-size-7 has-background-primary is-narrow">OPT</th>
                         <td class="is-size-7" id="club-opt"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">先攻セット勝率</th>
+                        <th class="is-size-7 has-background-primary is-narrow">先攻セット勝率</th>
                         <td class="is-size-7" id="club-attackwin"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">後攻セット勝率</th>
+                        <th class="is-size-7 has-background-primary is-narrow">後攻セット勝率</th>
                         <td class="is-size-7" id="club-defencewin"></td>
                     </tr>
                 </table>
@@ -141,68 +155,86 @@
             <!-- club infomation table -->
             <h4 class="title is-size-5">試合結果</h4>
             <p class="subtitle is-size-6">Games Result</p>
-            <div class="table-container">
+            <div class="table-container container is-max-tablet">
                 <table id="club-games" class="table is-fullwidth is-narrow"></table>
             </div>
 
             <!-- total club data -->
             <h4 class="title is-size-4">通算</h4>
             <p class="subtitle is-size-6">Total</p>
-            <div class="table-container" id="club-infomation">
+            <div class="table-container container is-max-tablet" id="club-infomation">
                 <table class="table is-fullwidth is-narrow">
                     <tr>
-                        <th class="is-size-7 has-background-primary">ホームタウン</th>
+                        <th class="is-size-7 has-background-primary is-narrow">ホームタウン</th>
                         <td class="is-size-7" id="club-hometown"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">通算成績</th>
+                        <th class="is-size-7 has-background-primary is-narrow">通算成績</th>
                         <td class="is-size-7" id="club-pastrank"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">クラブカラー</th>
+                        <th class="is-size-7 has-background-primary is-narrow">クラブカラー</th>
                         <td class="is-size-7" id="club-color"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">Twitter</th>
+                        <th class="is-size-7 has-background-primary is-narrow">Twitter</th>
                         <td class="is-size-7" id="club-twitter"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">通算勝敗</th>
+                        <th class="is-size-7 has-background-primary is-narrow">通算勝敗</th>
                         <td class="is-size-7" id="club-total-win"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">ホーム通算</th>
+                        <th class="is-size-7 has-background-primary is-narrow">ホーム通算</th>
                         <td class="is-size-7" id="club-total-home-win"></td>
                     </tr>
                     <tr>
-                        <th class="is-size-7 has-background-primary">アウェイ通算</th>
+                        <th class="is-size-7 has-background-primary is-narrow">アウェイ通算</th>
                         <td class="is-size-7" id="club-total-away-win"></td>
                     </tr>
                 </table>
                 <p class="is-size-7 content">
-                    通算勝敗はプライムユクシ（1部）の試合のみ対象。
+                    通算勝敗はプライムリーグユクシ（1部）の試合のみ対象。
                 </p>
             </div>
 
             <!-- player of club info -->
             <h4 class="title is-size-4 content">所属選手</h4>
             <p class="subtitle is-size-6">Player</p>
-            <div class="table-container" id="player-of-club">
+            <div class="table-container container is-max-tablet player-table-scroll" id="player-of-club">
                 <table class="table is-fullwidth is-narrow" id="player-table">
                 </table>
+            </div>
+            <div class="content">
                 <p class="is-size-7 content">
                     項目のみかた<br />
                     GM：出場試合数<br />
                     SE：出場セット数<br />
                     MOR：最も投擲数が多い番手<br />
                     Q-N-F：QH（狙い通り）、NH（狙っていないがフォルトでない）、FA（フォルト）の割合<br />
-                    FIN：ラストスロー成功数<br />
                     OPT：On Plus Throwing。<code>1投あたりの評価点総合計 / 総投擲数</code><br />
+                    FIN：ラストスロー成功数<br />
                     <code>1投あたりの評価点 = {0.1 * ({ターン数} - 1) * [得点] + [得点]}</code><br />
                     例えば8ターン目に5点を獲得した場合、評価点は<code>0.1 * (8 - 1) * 5 + 5 = 8.50</code>となる。<br />
                     ABL：平均ブレーク点数
                 </p>
+                <p class="is-size-7 content">*Sはスタッフ登録（非選手）</p>
                 <p class="is-size-7 content" id="player-detail"></p>
+            </div>
+
+            <!-- player scatter chart -->
+            <div id="player-scatter-section" class="content" style="display: none;">
+                <h4 class="title is-size-5 content">OPTとQH率</h4>
+                <p class="is-size-7 content">円の大きさは投てき数。白丸はクラブ平均、破線は相関直線。軸の範囲は選手のデータに合わせて自動調整されます。</p>
+                <div style="position:relative;height:360px"><canvas id="player-scatter-chart"></canvas></div>
+                <p class="is-size-7 has-text-grey" id="player-scatter-correlation"></p>
+            </div>
+
+            <div id="club-total-match-section" class="content">
+                <h4 class="title is-size-5 content">通算対戦成績</h4>
+                <div class="table-container container is-max-tablet">
+                    <table id="club-total-match-table" class="table is-fullwidth is-narrow"></table>
+                </div>
             </div>
         </section>
 
