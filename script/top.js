@@ -41,11 +41,11 @@ const fetchData = () => {
  */
 const processFetchedData = (datasJson) => {
     appendNews(datasJson['news']);
-    appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "");
+    appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "", datasJson['monthYksi']);
     const monthYksiFiltered = filterMonthEntries(datasJson['monthYksi']);
     appendSchedule(monthYksiFiltered, '#yksi-monthly-schedule', "#yksi-schedule-progress", MkplConstants.firstDivName);
     appendAward(datasJson['award'], "yksi");
-    appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "");
+    appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "", datasJson['monthKaksi']);
     const monthKaksiFiltered = filterMonthEntries(datasJson['monthKaksi']);
     appendSchedule(monthKaksiFiltered, '#kaksi-monthly-schedule', "#kaksi-schedule-progress", MkplConstants.secondDivName);
 };

@@ -50,12 +50,12 @@ function fetchData() {
         var datasJson = JSON.parse(datasStringify);
 
         // 順位表1部
-        appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "");
+        appendStandings(datasJson['rankYksi'], "#yksi-standings", "#yksi-standings-progress", "", datasJson['scheduleYksi']);
         setupScoreboard("yksi", datasJson['rankYksi'], datasJson['scheduleYksi']);
         // 日程1部
         setupMonthSchedule(datasJson['scheduleYksi'], "yksi", "YKSI");
         // 順位表2部
-        appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "");
+        appendStandings(datasJson['rankKaksi'], "#kaksi-standings", "#kaksi-standings-progress", "", datasJson['scheduleKaksi']);
         setupScoreboard("kaksi", datasJson['rankKaksi'], datasJson['scheduleKaksi']);
         // 日程2部
         setupMonthSchedule(datasJson['scheduleKaksi'], "kaksi", "KAKSI");
